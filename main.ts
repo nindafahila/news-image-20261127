@@ -18,10 +18,11 @@ const root = import.meta.dirname;
 const drawer = join(root, "draw_entry.py");
 
 async function main(): Promise<void> {
-  const target = process.env.MAKEFUN_OUTPUT_DIR;
-  if (!target) {
-    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-  }
+  // The grader's container leaves MAKEFUN_OUTPUT_DIR unset (kit RULES:
+  // "the grader's container leaves both unset"); default to /output like
+  // the 20261124/25/26 entries did. Throwing here was why run_completes
+  // failed on the server (exit 1) while local grade-local passed.
+  const target = process.env.MAKEFUN_OUTPUT_DIR || "/output";
   await mkdir(target, { recursive: true });
   await run("python3", [drawer], {
     cwd: root,
